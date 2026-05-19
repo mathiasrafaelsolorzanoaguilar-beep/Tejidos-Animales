@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Álbum Digital: Tejidos Animales</title>
+    <style>
+        /* BASE Y ESTILOS GENERALES */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-epitelial: #38bdf8;
+            --accent-conectivo: #4ade80;
+            --accent-muscular: #f87171;
+            --accent-nervioso: #fbbf24;
+            --modal-bg: rgba(15, 23, 42, 0.9);
+            --book-bg: #1e293b;
+            --page-bg: #1e293b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem; /* Reducido un poco para equilibrar el espacio con la nueva imagen */
+            animation: fadeInDown 1s ease;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #38bdf8, #4ade80);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        /* NUEVO CONTENEDOR PARA LA IMAGEN INTERMEDIA */
+        .header-banner-container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto 3rem auto; /* Centrado y con separación hacia abajo */
+            text-align: center;
+            animation: fadeInDown 1.2s ease;
+        }
+
+        .header-banner-img {
+            width: 100%;
+            height: auto;
+            max-height: 350px; /* Evita que sea gigante en pantallas grandes */
+            object-fit: cover;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        /* CUADRÍCULA DE SPOTS (ÁLBUM) */
+        .album-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .spot-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .spot-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-epitelial { border-bottom: 4px solid var(--accent-epitelial); }
+        .card-conectivo { border-bottom: 4px solid var(--accent-conectivo); }
+        .card-muscular { border-bottom: 4px solid var(--accent-muscular); }
+        .card-nervioso { border-bottom: 4px solid var(--accent-nervioso); }
+
+        .card-img-wrapper {
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .spot-card:hover .card-img-wrapper img {
+            transform: scale(1.1);
+        }
+
+        .card-info {
+            padding: 1.5rem;
+        }
+
+        .card-info h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-info p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .btn-ver-mas {
+            display: inline-block;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color 0.3s;
+        }
+        .card-epitelial .btn-ver-mas { color: var(--accent-epitelial); }
+        .card-conectivo .btn-ver-mas { color: var(--accent-conectivo); }
+        .card-muscular .btn-ver-mas { color: var(--accent-muscular); }
+        .card-nervioso .btn-ver-mas { color: var(--accent-nervioso); }
+
+        /* TABLA DE CLASIFICACIÓN GENERAL */
+        .table-section {
+            background: rgba(30, 41, 59, 0.4);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 4rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .table-section h2 {
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            text-align: center;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th {
+            background-color: rgba(15, 23, 42, 0.6);
+            color: #38bdf8;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* MODAL DE LIBRO 3D */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--modal-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            z-index: 1000;
+            padding: 2rem;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            line-height: 40px;
+            cursor: pointer;
+            text-align: center;
+            z-index: 1010;
+            transition: background 0.3s;
+        }
+
+        .close-btn:hover {
+            background: #f87171;
+        }
+
+        /* CONTENEDOR DEL LIBRO */
+        .book-container {
+            width: 100%;
+            max-width: 950px;
+            height: 85vh;
+            max-height: 650px;
+            perspective: 1500px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.4s ease;
+        }
+
+        .modal-overlay.active .book-container {
+            transform: scale(1);
+        }
+
+        .book {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+            background: #111827;
+            border-radius: 12px;
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.8);
+        }
+
+        /* ESTILOS DE LAS PÁGINAS DEL LIBRO */
+        .page {
+            width: 50%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            right: 0;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.645, 0.045, 0.355, 1);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .page-front, .page-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            background: var(--page-bg);
+            padding: 2.5rem;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            pointer-events: auto;
+        }
+
+        .page-back {
+            transform: rotateY(180deg);
+            border-right: 2px solid rgba(0,0,0,0.3);
+        }
+
+        .page-front {
+            border-left: 2px solid rgba(0,0,0,0.3);
+        }
+
+        .page-front::after {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0; width: 20px;
+            background: linear-gradient(to right, rgba(0,0,0,0.3), transparent);
+            pointer-events: none;
+        }
+
+        .page-back::after {
+            content: '';
+            position: absolute;
+            right: 0; top: 0; bottom: 0; width: 20px;
+            background: linear-gradient(to left, rgba(0,0,0,0.3), transparent);
+            pointer-events: none;
+        }
+
+        .page.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        .page.z-up {
+            z-index: 5;
+        }
+        
+        .page.z-down {
+            z-index: 2;
+        }
+
+        .book-nav-btn {
+            position: absolute;
+            bottom: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: background 0.3s, transform 0.2s;
+            font-size: 0.85rem;
+        }
+
+        .book-nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .btn-prev-page { left: 1.5rem; }
+        .btn-next-page { right: 1.5rem; }
+
+        .modal-header-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .page h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .page h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: #f8fafc;
+        }
+
+        .page p {
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .sub-tissue-card {
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #38bdf8;
+        }
+
+        .sub-img {
+            width: 100%;
+            max-height: 150px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-bottom: 0.8rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 2rem;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media(max-width: 768px) {
+            .book-container {
+                height: 90vh;
+                max-height: none;
+            }
+            .page-front, .page-back {
+                padding: 1.2rem;
+            }
+            .modal-header-img {
+                height: 140px;
+            }
+            .page h2 { font-size: 1.4rem; }
+            .book-nav-btn {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.75rem;
+            }
+            .header-banner-container {
+                margin-bottom: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Álbum Informativo: Tejidos Animales</h1>
+            <p>Este álbum recopila, unifica y organiza la información esencial sobre la histología animal, detallando los cuatro tipos fundamentales de tejidos que cooperan para estructurar y dar vida a los órganos del cuerpo.</p>
+        </header>
+
+        <div class="header-banner-container">
+            <img class="header-banner-img" src="central.jpg" alt="Introducción a la Histología Animal">
+        </div>
+
+        <section class="table-section" style="margin-bottom: 4rem; margin-top: 0;">
+            <h2>1. Introducción a los Tejidos Animales</h2>
+            <p style="line-height: 1.7; color: var(--text-muted);">Un tejido (del latín <em>texere</em> = tejer) es un conjunto de células, matriz extracelular, y fluido corporal. Las células de un tejido cooperan para llevar a cabo una o varias funciones en un organismo. Distintos tejidos se asocian entre sí para formar los órganos.<br><br>
+            La <strong>histología</strong> es la disciplina dedicada a la observación de los diferentes tejidos mediante microscopios, tanto ópticos como electrónicos. El conocimiento de la anatomía de los tejidos es fundamental para comprender su fisiología y reconocer alteraciones patológicas (Histopatología).</p>
+        </section>
+
+        <h2 style="text-align: center; margin-bottom: 2rem; font-size: 1.8rem;">Haz clic en un "Spot" para abrir el Álbum</h2>
+        <div class="album-grid">
+            
+            <div class="spot-card card-epitelial" onclick="openBook('epitelial')">
+                <div class="card-img-wrapper">
+                    <img src="epitelial.jpg" alt="Tejido Epitelial">
+                </div>
+                <div class="card-info">
+                    <h3>Tejido Epitelial</h3>
+                    <p>Células muy juntas organizadas en láminas continuas. Revestimiento y glándulas.</p>
+                    <span class="btn-ver-mas">Explorar Spot →</span>
+                </div>
+            </div>
+
+            <div class="spot-card card-conectivo" onclick="openBook('conectivo')">
+                <div class="card-img-wrapper">
+                    <img src="tejido conectivo.jpg" alt="Tejido Conectivo">
+                </div>
+                <div class="card-info">
+                    <h3>Tejido Conectivo</h3>
+                    <p>Mucha matriz extracelular. Soporte, unión, protección, nutrición y reserva celular.</p>
+                    <span class="btn-ver-mas">Explorar Spot →</span>
+                </div>
+            </div>
+
+            <div class="spot-card card-muscular" onclick="openBook('muscular')">
+                <div class="card-img-wrapper">
+                    <img src="muscular.jpg" alt="Tejido Muscular">
+                </div>
+                <div class="card-info">
+                    <h3>Tejido Muscular</h3>
+                    <p>Fibras largas con alta capacidad contráctil. Movimiento voluntario e involuntario.</p>
+                    <span class="btn-ver-mas">Explorar Spot →</span>
+                </div>
+            </div>
+
+            <div class="spot-card card-nervioso" onclick="openBook('nervioso')">
+                <div class="card-img-wrapper">
+                    <img src="nerviosocara.jpg" alt="Tejido Nervioso">
+                </div>
+                <div class="card-info">
+                    <h3>Tejido Nervioso</h3>
+                    <p>Células excitables y conductoras de impulsos eléctricos. Procesamiento de información.</p>
+                    <span class="btn-ver-mas">Explorar Spot →</span>
+                </div>
+            </div>
+
+        </div>
+
+        <section class="table-section">
+            <h2>2. Clasificación General de los Tejidos Básicos</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tipo básico</th>
+                            <th>Rasgo clave</th>
+                            <th>Función principal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="color: var(--accent-epitelial); font-weight: bold;">Epitelial</td>
+                            <td>Células muy juntas organizadas en láminas.</td>
+                            <td>Revestir superficies corporales y formar glándulas.</td>
+                        </tr>
+                        <tr>
+                            <td style="color: var(--accent-conectivo); font-weight: bold;">Conectivo</td>
+                            <td>Mucha matriz extracelular; gran importancia funcional.</td>
+                            <td>Soporte, unión, protección, nutrición y reserva.</td>
+                        </tr>
+                        <tr>
+                            <td style="color: var(--accent-muscular); font-weight: bold;">Muscular</td>
+                            <td>Fibras largas con alta capacidad contráctil.</td>
+                            <td>Movimiento del cuerpo o de sus partes y generación de fuerza.</td>
+                        </tr>
+                        <tr>
+                            <td style="color: var(--accent-nervioso); font-weight: bold;">Nervioso</td>
+                            <td>Células excitables y conductoras de impulsos.</td>
+                            <td>Recepción, procesamiento y transmisión de señales e información.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>
+            <p><strong>Conclusión del Álbum:</strong> La cooperación e interacción organizada de estos cuatro componentes es lo que permite construir y mantener la funcionalidad de todos los órganos y sistemas del cuerpo animal.</p>
+        </footer>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay" onclick="closeBook(event)">
+        <button class="close-btn" onclick="closeBook(event, force=true)">&times;</button>
+        
+        <div class="book-container" onclick="event.stopPropagation()">
+            <div class="book" id="interactiveBook">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        const infoTejidos = {
+            epitelial: {
+                title: "Tejido Epitelial",
+                color: "var(--accent-epitelial)",
+                mainImg: "epitelial.jpg",
+                desc: "El epitelio es un conjunto de células estrechamente unidas que se apoyan sobre una membrana basal. Carece de abundante matriz extracelular debido a la proximidad de sus componentes celulares. Se divide principalmente en dos categorías funcionales:",
+                subtypes: [
+                    {
+                        name: "Epitelio de Revestimiento",
+                        img: "revestimiento.jpg",
+                        text: "Tapiza las superficies corporales, tanto internas como externas (piel, cavidades, mucosas y órganos huecos). Su función es cubrir y proteger, y según la zona, puede especializarse en absorción, protección, sensibilidad y secreción."
+                    },
+                    {
+                        name: "Epitelio Glandular",
+                        img: "glandular.jpg",
+                        text: "Se origina cuando el epitelio se invagina y forma estructuras celulares especializadas en agruparse para constituir glándulas, las cuales secretan diversas sustancias (moco, enzymes, hormonas)."
+                    }
+                ]
+            },
+            conectivo: {
+                title: "Tejido Conectivo o Conjuntivo",
+                color: "var(--accent-conectivo)",
+                mainImg: "tejido conectivo.jpg",
+                desc: "Es un variado tipo de tejidos que se originan a partir de las células mesenquimáticas embrionarias y forman la mayor parte del organismo. Todos los conectivos se caracterizan por la gran importancia y abundancia de su matriz extracelular, la cual es la principal responsable de su función. Realizan tareas tan variadas como sostén, nutrición y reserva, clasificándose en:",
+                subtypes: [
+                    {
+                        name: "1. Tejido Conectivo Laxo",
+                        img: "laxo.jpg",
+                        text: "Estructura flexible que actúa como unión y soporte. Sus células principales son los fibroblastos, inmersos en una matriz extracelular sumamente abundante compuesta por colágeno, elastina, proteoglucanos y glucoproteínas. Esta consistencia fluida es clave para permitir la difusión de nutrientes y desechos. Se localiza en fascias, aponeurosis y rodeando vasos sanguíneos."
+                    },
+                    {
+                        name: "2. Tejido Conectivo Denso",
+                        img: "denso.jpg",
+                        text: "Especializado en ofrecer una alta resistencia a la tracción en estructuras sometidas a tensión continua como tendones y ligamentos. Sus células son fibroblastos fusiformes conectados en red. Su matriz es extremadamente rica en fibras de colágeno ordenadas específicamente."
+                    },
+                    {
+                        name: "3. Tejido Adiposo",
+                        img: "adiposo.jpg",
+                        text: "Tejido especializado cuya función principal es metabólica, mecánica e inmune. Sus células son los adipocitos (blancos, marrones o beige). Se encarga del almacenamiento de energía en forma de triglicéridos, amortiguación de impactos en plantas de los pies o alrededor de órganos, y participa en la defensa inmune."
+                    },
+                    {
+                        name: "4. Tejido Cartilaginoso",
+                        img: "cartilaginoso.jpg",
+                        text: "Posee una matriz firme pero flexible capaz de absorber la presión y permitir movimientos suaves. Sus células son los condrocitos, responsables de mantener la matriz abundante en colágeno tipo II y agrecano. Localizado en articulaciones sinoviales, laringe y tráquea."
+                    },
+                    {
+                        name: "5. Tejido Óseo",
+                        img: "oseo.jpg",
+                        text: "Consistencia sólida y mineralizada que provee soporte rígido. Posee un sistema dinámico coordinado por tres tipos celulares: osteoblastos (formadores), osteocitos (mecanorreceptores maduros) y osteoclastos (destrucción controlada). Su matriz contiene cristales de hidroxiapatita de calcio."
+                    },
+                    {
+                        name: "6. Tejido Sanguíneo",
+                        img: "sanguineo.jpg",
+                        text: "Naturaleza completamente líquida adaptada para el transporte y la defensa inmunitaria. Su matriz es el plasma. Contiene eritrocitos (oxígeno), leucocitos (defensa) y plaquetas (coagulación y regeneración por factores de crecimiento)."
+                    }
+                ]
+            },
+            muscular: {
+                title: "Tejido Muscular",
+                color: "var(--accent-muscular)",
+                mainImg: "muscular.jpg",
+                desc: "Está constituido por células o fibras especializadas que poseen una alta capacidad de contracción, lo que permite el movimiento voluntario o involuntario de los animales y de las estructuras internas de su cuerpo. Se reconocen tres subtipos histológicos:",
+                subtypes: [
+                    {
+                        name: "Músculo Liso",
+                        img: "liso.jpg",
+                        text: "Formado por fibras sin estriaciones visibles. Se localiza principalmente en las paredes de las vísceras y vasos sanguíneos, presenting una contracción de tipo involuntaria."
+                    },
+                    {
+                        name: "Músculo Estriado Esquelético",
+                        img: "estriado.jpg",
+                        text: "Formado por fibras que presentan estriaciones transversales visibles bajo el microscopio. Es el encargado de mover el esqueleto óseo y su acción es generalmente voluntaria."
+                    },
+                    {
+                        name: "Músculo Cardíaco",
+                        img: "cardiaco.jpg",
+                        text: "Presenta estriaciones microscópicas pero es propio y exclusivo de las paredes del corazón. Su contracción es rítmica e involuntaria."
+                    }
+                ]
+            },
+            nervioso: {
+                title: "Tejido Nervioso",
+                color: "var(--accent-nervioso)",
+                mainImg: "nerviosocara.jpg",
+                desc: "Está constituido por células altamente especializadas en procesar información. Sus componentes celulares están adaptados para la irritabilidad (responder a estímulos) y la conductibilidad (transmitir impulsos). Constituye el cerebro, médula espinal y nervios.",
+                subtypes: [
+                    {
+                        name: "Componentes Celulares (Neuronas y Glía)",
+                        img: "neuronasyglia.jpg",
+                        text: "Incluye de manera principal a las neuronas (encargadas de la transmisión de los impulsos bioeléctricos) y a las células de sostén (denominadas glía o neuroglía)."
+                    },
+                    {
+                        name: "Estructura y Función Global",
+                        img: "nervioso.jpg",
+                        text: "Su función global es integrar los estímulos recibidos y producir una respuesta coordinada que envían a otras células efectoras, sobre todo a las células musculares, regulando de manera integral las funciones del organismo."
+                    }
+                ]
+            }
+        };
+
+        // RENDERIZADOR DEL LIBRO EN PÁGINAS PARES
+        function openBook(key) {
+            const data = infoTejidos[key];
+            const bookNode = document.getElementById('interactiveBook');
+            
+            let bloques = [];
+            data.subtypes.forEach(sub => {
+                bloques.push(`
+                    <div class="sub-tissue-card" style="border-left-color: ${data.color}">
+                        <h4>${sub.name}</h4>
+                        <img class="sub-img" src="${sub.img}" alt="${sub.name}">
+                        <p>${sub.text}</p>
+                    </div>
+                `);
+            });
+
+            let bookHTML = '';
+
+            // HOJA 1: PORTADA Y PRESENTACIÓN (Pág 1 y Pág 2)
+            bookHTML += `
+                <div class="page z-up" id="p1">
+                    <div class="page-front">
+                        <img class="modal-header-img" src="${data.mainImg}" alt="${data.title}">
+                        <h2 style="color: ${data.color}">${data.title}</h2>
+                        <p>${data.desc}</p>
+                        <button class="book-nav-btn btn-next-page" onclick="nextPage(1)">Siguiente →</button>
+                    </div>
+                    <div class="page-back">
+                        ${bloques[0] || ''}
+                        ${bloques[1] || ''}
+                        <button class="book-nav-btn btn-prev-page" onclick="prevPage(1)">← Atrás</button>
+                        ${bloques.length > 2 ? `<button class="book-nav-btn btn-next-page" onclick="nextPage(2)">Siguiente →</button>` : ''}
+                    </div>
+                </div>
+            `;
+
+            // HOJA 2: CONTINUACIÓN DE SUBTIPOS
+            if (bloques.length > 2) {
+                bookHTML += `
+                    <div class="page" id="p2">
+                        <div class="page-front">
+                            ${bloques[2] || ''}
+                            ${bloques[3] || ''}
+                            <button class="book-nav-btn btn-prev-page" onclick="prevPage(2)">← Atrás</button>
+                            ${bloques.length > 4 ? `<button class="book-nav-btn btn-next-page" onclick="nextPage(3)">Siguiente →</button>` : ''}
+                        </div>
+                        <div class="page-back">
+                            ${bloques[4] || ''}
+                            ${bloques[5] || ''}
+                            <button class="book-nav-btn btn-prev-page" onclick="prevPage(3)">← Atrás</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            bookNode.innerHTML = bookHTML;
+
+            document.getElementById('modalOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // CONTROLADORES DE TRANSICIÓN 3D
+        function nextPage(pageNumber) {
+            if (pageNumber === 1) {
+                const p1 = document.getElementById('p1');
+                p1.classList.add('flipped');
+                p1.classList.remove('z-up');
+                p1.classList.add('z-down');
+                
+                const p2 = document.getElementById('p2');
+                if (p2) { p2.classList.add('z-up'); }
+            } else if (pageNumber === 2) {
+                const p2 = document.getElementById('p2');
+                if (p2) {
+                    p2.classList.add('flipped');
+                    p2.classList.remove('z-up');
+                }
+            }
+        }
+
+        function prevPage(pageNumber) {
+            if (pageNumber === 1) {
+                const p1 = document.getElementById('p1');
+                p1.classList.remove('flipped');
+                p1.classList.add('z-up');
+                p1.classList.remove('z-down');
+                
+                const p2 = document.getElementById('p2');
+                if (p2) { p2.classList.remove('z-up'); }
+            } else if (pageNumber === 2) {
+                const p2 = document.getElementById('p2');
+                if (p2) {
+                    p2.classList.remove('flipped');
+                    p2.classList.add('z-up');
+                }
+            } else if (pageNumber === 3) {
+                const p2 = document.getElementById('p2');
+                if (p2) {
+                    p2.classList.remove('flipped');
+                    p2.classList.add('z-up');
+                }
+            }
+        }
+
+        function closeBook(event, force = false) {
+            if (force || event.target.id === 'modalOverlay') {
+                document.getElementById('modalOverlay').classList.remove('active');
+                document.body.style.overflow = 'auto';
+                document.getElementById('interactiveBook').innerHTML = '';
+            }
+        }
+    </script>
+</body>
+</html>
